@@ -1,5 +1,8 @@
 package com.billmate.service;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.springframework.stereotype.Service;
 
 import com.billmate.dto.ProductsRequestDTO;
@@ -26,6 +29,7 @@ public class ProductsService {
 		this.qrGeneratorUtility = qrGeneratorUtility;
 	}
 	
+	// Create Product
 	public ProductsResponseDTO createProduct(ProductsRequestDTO productsRequestDto)	{
 		
 		if(productsRepository.existsBySku(productsRequestDto.getSku())) {
@@ -64,4 +68,25 @@ public class ProductsService {
 
 	    return response;
 	}
+	
+	// Soft delete product (sets status=INACTIVE)
+	public Map<String, String> deleteProduct(Integer id){
+		
+		Products product = productsRepository.findById(id)
+	            .orElseThrow(() -> new RuntimeException("Product not found"));
+		
+		if (product.getStatus() == ProductStatus.INACTIVE) {
+		    throw new RuntimeException("Product is already inactive");
+		}
+		
+		product.setStatus(ProductStatus.INACTIVE);
+
+	    productsRepository.save(product);
+
+	    Map<String, String> response = new HashMap<>();
+	    response.put("message", "Product deactivated. Historical billing data preserved.");
+
+	    return response;
+	}
+	
 }
