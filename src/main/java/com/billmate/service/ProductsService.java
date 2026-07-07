@@ -5,6 +5,8 @@ import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
+import com.billmate.dto.ProductUpdateRequestDTO;
+import com.billmate.dto.ProductUpdateResponseDTO;
 import com.billmate.dto.ProductsRequestDTO;
 import com.billmate.dto.ProductsResponseDTO;
 import com.billmate.entity.Categories;
@@ -87,6 +89,25 @@ public class ProductsService {
 	    response.put("message", "Product deactivated. Historical billing data preserved.");
 
 	    return response;
+	}
+	
+	// Update Product
+	public ProductUpdateResponseDTO updateProduct(
+	        Integer id,
+	        ProductUpdateRequestDTO productUpdateRequestDTO) {
+
+	    Products product = productsRepository.findById(id)
+	            .orElseThrow(() -> new RuntimeException("Product not found"));
+
+	    product.setSellingPrice(productUpdateRequestDTO.getSellingPrice());
+	    product.setMinStock(productUpdateRequestDTO.getMinStock());
+	    product.setStatus(productUpdateRequestDTO.getStatus());
+
+	    productsRepository.save(product);
+
+	    return new ProductUpdateResponseDTO(
+	            product.getId(),
+	            "Product updated successfully");
 	}
 	
 }

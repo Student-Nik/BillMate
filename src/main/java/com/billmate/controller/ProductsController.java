@@ -7,9 +7,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.billmate.dto.ProductUpdateRequestDTO;
+import com.billmate.dto.ProductUpdateResponseDTO;
 import com.billmate.dto.ProductsRequestDTO;
 import com.billmate.dto.ProductsResponseDTO;
 import com.billmate.service.ProductsService;
@@ -32,7 +35,6 @@ public class ProductsController {
             @Valid @RequestBody ProductsRequestDTO productSRequestDTO){
         return ResponseEntity.status(HttpStatus.OK)
         		.body(productsService.createProduct(productSRequestDTO));
-
     }
 	
 	// Delete Product (Soft Delete)
@@ -40,5 +42,14 @@ public class ProductsController {
 	public ResponseEntity<Map<String, String>> deleteProduct(
 	        @PathVariable Integer id) {
 	    return ResponseEntity.ok(productsService.deleteProduct(id));
+	}
+	
+	// Update Product
+	@PutMapping("/api/v1/products/{id}")
+	public ResponseEntity<ProductUpdateResponseDTO> updateProduct(
+	        @PathVariable Integer id,
+	        @Valid @RequestBody ProductUpdateRequestDTO request) {
+	    return ResponseEntity.ok(
+	            productsService.updateProduct(id, request));
 	}
 }
