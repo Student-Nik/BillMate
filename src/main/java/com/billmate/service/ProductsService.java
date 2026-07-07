@@ -1,0 +1,67 @@
+package com.billmate.service;
+
+import org.springframework.stereotype.Service;
+
+import com.billmate.dto.ProductsRequestDTO;
+import com.billmate.dto.ProductsResponseDTO;
+import com.billmate.entity.Categories;
+import com.billmate.entity.Products;
+import com.billmate.enums.ProductStatus;
+import com.billmate.repository.CategoriesRepository;
+import com.billmate.repository.ProductsRepository;
+import com.billmate.utility.QRGeneratorUtility;
+
+@Service
+public class ProductsService {
+
+	private final ProductsRepository productsRepository;
+	private final CategoriesRepository categoriesRepository;
+	private final QRGeneratorUtility qrGeneratorUtility;
+	
+	private ProductsService(ProductsRepository productsRepository, CategoriesRepository categoriesRepository,
+			QRGeneratorUtility qrGeneratorUtility) {
+		super();
+		this.productsRepository = productsRepository;
+		this.categoriesRepository = categoriesRepository;
+		this.qrGeneratorUtility = qrGeneratorUtility;
+	}
+	
+	public ProductsResponseDTO createProduct(ProductsRequestDTO productsRequestDto)	{
+		
+		if(productsRepository.existsBySku(productsRequestDto.getSku())) {
+			throw new RuntimeException("SKU already exists");
+		}
+		
+		Categories categories = categoriesRepository.findById(productsRequestDto.getCategoryId())
+				.orElseThrow(() -> new RuntimeException("Category not found"));
+
+		Products products = new Products();
+		products.setName(productsRequestDto.getName());
+		products.setBrand(productsRequestDto.getBrand());
+	    products.setSku(productsRequestDto.getSku());
+	    products.setCategories(categories);
+	    products.setPurchasePrice(productsRequestDto.getPurchasePrice());
+	    products.setSellingPrice(productsRequestDto.getSellingPrice());
+	    products.setGstRate(productsRequestDto.getGstRate());
+	    products.setStock(productsRequestDto.getStock());
+	    products.setMinStock(productsRequestDto.getMinStock());
+	    products.setUnit(productsRequestDto.getUnit());
+	    
+	    String qrValue = qrGeneratorUtility.generateQrValue();
+	    products.setQrCodeValue(qrValue);
+	    products.setQrGenerated(true);
+	    
+	    products.setStatus(ProductStatus.ACTIVE);
+		
+	    Products savedProduct = productsRepository.save(products);
+
+	    ProductsResponseDTO response = new ProductsResponseDTO();
+	    response.setId(savedProduct.getId());
+	    response.setName(savedProduct.getName());
+	    response.setSku(savedProduct.getSku());
+	    response.setQrCodeValue(savedProduct.getQrCodeValue());
+	    response.setQrGenerated(savedProduct.getQrGenerated());
+
+	    return response;
+	}
+}
