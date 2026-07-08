@@ -1,10 +1,12 @@
 package com.billmate.controller;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.billmate.dto.ProductUpdateRequestDTO;
 import com.billmate.dto.ProductUpdateResponseDTO;
+import com.billmate.dto.ProductsByCategoryResponseDTO;
 import com.billmate.dto.ProductsRequestDTO;
 import com.billmate.dto.ProductsResponseDTO;
 import com.billmate.service.ProductsService;
@@ -51,5 +54,10 @@ public class ProductsController {
 	        @Valid @RequestBody ProductUpdateRequestDTO request) {
 	    return ResponseEntity.ok(
 	            productsService.updateProduct(id, request));
+	}
+	
+	@GetMapping("/api/v1/products/categories")
+	public ResponseEntity<List<ProductsByCategoryResponseDTO>> getCategories() {
+	    return ResponseEntity.ok(productsService.getAllCategories());
 	}
 }

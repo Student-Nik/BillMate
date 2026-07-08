@@ -1,12 +1,15 @@
 package com.billmate.service;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
 import com.billmate.dto.ProductUpdateRequestDTO;
 import com.billmate.dto.ProductUpdateResponseDTO;
+import com.billmate.dto.ProductsByCategoryResponseDTO;
 import com.billmate.dto.ProductsRequestDTO;
 import com.billmate.dto.ProductsResponseDTO;
 import com.billmate.entity.Categories;
@@ -108,6 +111,33 @@ public class ProductsService {
 	    return new ProductUpdateResponseDTO(
 	            product.getId(),
 	            "Product updated successfully");
+	}
+	
+	// Products by Category
+	public List<ProductsByCategoryResponseDTO> getAllCategories() {
+
+	    List<Categories> categories = categoriesRepository.findAll();
+
+	    List<ProductsByCategoryResponseDTO> response = new ArrayList<>();
+
+	    for (Categories category : categories) {
+
+	        long count = productsRepository.countByCategories_Id(category.getId());
+
+	        response.add(new ProductsByCategoryResponseDTO(
+
+	                category.getId(),
+
+	                category.getName(),
+
+	                count
+
+	        ));
+
+	    }
+
+	    return response;
+
 	}
 	
 }

@@ -9,4 +9,7 @@ import com.billmate.entity.Products;
 public interface ProductsRepository extends JpaRepository<Products, Integer>{
 
 	boolean existsBySku(String sku);
+	
+	long countByCategories_Id(Integer categoryId);
+
 }
