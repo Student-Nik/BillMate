@@ -5,11 +5,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.billmate.dto.ProductUpdateRequestDTO;
 import com.billmate.dto.ProductUpdateResponseDTO;
 import com.billmate.dto.ProductsByCategoryResponseDTO;
+import com.billmate.dto.ProductsListResponseDTO;
 import com.billmate.dto.ProductsRequestDTO;
 import com.billmate.dto.ProductsResponseDTO;
 import com.billmate.entity.Categories;
@@ -121,23 +125,45 @@ public class ProductsService {
 	    List<ProductsByCategoryResponseDTO> response = new ArrayList<>();
 
 	    for (Categories category : categories) {
-
 	        long count = productsRepository.countByCategories_Id(category.getId());
-
 	        response.add(new ProductsByCategoryResponseDTO(
-
 	                category.getId(),
-
 	                category.getName(),
-
 	                count
-
 	        ));
-
 	    }
 
 	    return response;
 
 	}
 	
+	// Full-text product search with category and pagination filter
+	public Page<ProductsListResponseDTO> getProducts(
+	        String search,
+	        Integer categoryId,
+	        ProductStatus status,
+	        int page,
+	        int size) {
+
+	    Pageable pageable = PageRequest.of(page, size);
+
+	    Page<Products> products =
+	            productsRepository.searchProducts(
+	                    search,
+	                    categoryId,
+	                    status,
+	                    pageable);
+
+	    return products.map(product ->
+	            new ProductsListResponseDTO(
+	                    product.getId(),
+	                    product.getName(),
+	                    product.getBrand(),
+	                    product.getSku(),
+	                    product.getSellingPrice(),
+	                    product.getStock(),
+	                    product.getUnit(),
+	                    product.getQrGenerated()
+	            ));
+	}
 }

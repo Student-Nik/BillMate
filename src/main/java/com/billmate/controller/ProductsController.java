@@ -3,6 +3,7 @@ package com.billmate.controller;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,13 +12,16 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.billmate.dto.ProductUpdateRequestDTO;
 import com.billmate.dto.ProductUpdateResponseDTO;
 import com.billmate.dto.ProductsByCategoryResponseDTO;
+import com.billmate.dto.ProductsListResponseDTO;
 import com.billmate.dto.ProductsRequestDTO;
 import com.billmate.dto.ProductsResponseDTO;
+import com.billmate.enums.ProductStatus;
 import com.billmate.service.ProductsService;
 
 import jakarta.validation.Valid;
@@ -56,8 +60,27 @@ public class ProductsController {
 	            productsService.updateProduct(id, request));
 	}
 	
+	//  Products by Category
 	@GetMapping("/api/v1/products/categories")
 	public ResponseEntity<List<ProductsByCategoryResponseDTO>> getCategories() {
 	    return ResponseEntity.ok(productsService.getAllCategories());
+	}
+	
+	// Full-text product search with category and pagination filter
+	@GetMapping("/api/v1/products")
+	public ResponseEntity<Page<ProductsListResponseDTO>> getProducts(
+	        @RequestParam(required = false) String search,
+	        @RequestParam(required = false) Integer category,
+	        @RequestParam(required = false) ProductStatus status,
+	        @RequestParam(defaultValue = "0") int page,
+	        @RequestParam(defaultValue = "20") int size) {
+	    return ResponseEntity.ok(
+	            productsService.getProducts(
+	                    search,
+	                    category,
+	                    status,
+	                    page,
+	                    size));
+
 	}
 }
