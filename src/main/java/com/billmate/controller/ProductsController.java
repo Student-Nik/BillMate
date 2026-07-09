@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.billmate.dto.ProductQrResponseDTO;
 import com.billmate.dto.ProductUpdateRequestDTO;
 import com.billmate.dto.ProductUpdateResponseDTO;
 import com.billmate.dto.ProductsByCategoryResponseDTO;
@@ -82,5 +83,12 @@ public class ProductsController {
 	                    page,
 	                    size));
 
+	}
+	
+	@GetMapping("/api/v1/products/qr/{qrValue}")
+	public ResponseEntity<ProductQrResponseDTO> getProductByQr(
+	        @PathVariable String qrValue) {
+	    return ResponseEntity.ok(
+	            productsService.getProductByQr(qrValue));
 	}
 }

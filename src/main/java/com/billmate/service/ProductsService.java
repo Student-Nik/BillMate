@@ -10,6 +10,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.billmate.dto.ProductQrResponseDTO;
 import com.billmate.dto.ProductUpdateRequestDTO;
 import com.billmate.dto.ProductUpdateResponseDTO;
 import com.billmate.dto.ProductsByCategoryResponseDTO;
@@ -165,5 +166,21 @@ public class ProductsService {
 	                    product.getUnit(),
 	                    product.getQrGenerated()
 	            ));
+	}
+	
+	// Lookup product by QR scan value — used at billing counter
+	public ProductQrResponseDTO getProductByQr(String qrValue) {
+
+	    Products product = productsRepository.findByQrCodeValue(qrValue)
+	            .orElseThrow(() -> new RuntimeException("Product not found"));
+
+	    return new ProductQrResponseDTO(
+	            product.getId(),
+	            product.getName(),
+	            product.getSellingPrice(),
+	            product.getGstRate(),
+	            product.getStock(),
+	            product.getUnit()
+	    );
 	}
 }

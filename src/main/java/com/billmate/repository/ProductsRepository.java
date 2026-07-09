@@ -1,5 +1,7 @@
 package com.billmate.repository;
 
+import java.util.Optional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -34,4 +36,5 @@ public interface ProductsRepository extends JpaRepository<Products, Integer>{
 			        @Param("status") ProductStatus status,
 			        Pageable pageable);
 
+	Optional<Products> findByQrCodeValue(String qrCodeValue);
 }
