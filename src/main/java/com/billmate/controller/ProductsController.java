@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +24,7 @@ import com.billmate.dto.ProductsByCategoryResponseDTO;
 import com.billmate.dto.ProductsListResponseDTO;
 import com.billmate.dto.ProductsRequestDTO;
 import com.billmate.dto.ProductsResponseDTO;
+import com.billmate.entity.Products;
 import com.billmate.enums.ProductStatus;
 import com.billmate.service.ProductsService;
 
@@ -90,5 +93,24 @@ public class ProductsController {
 	        @PathVariable String qrValue) {
 	    return ResponseEntity.ok(
 	            productsService.getProductByQr(qrValue));
+	}
+	
+	// Download QR code as PNG image
+	@GetMapping("/api/v1/products/{id}/qr/download")
+	public ResponseEntity<byte[]> downloadQr(
+	        @PathVariable Integer id) {
+
+	    byte[] image = productsService.downloadQr(id);
+
+	    Products product = productsService.getProduct(id);
+
+	    return ResponseEntity.ok()
+	            .header(
+	                    HttpHeaders.CONTENT_DISPOSITION,
+	                    "attachment; filename=\"QR-" +
+	                            product.getSku() +
+	                            ".png\"")
+	            .contentType(MediaType.IMAGE_PNG)
+	            .body(image);
 	}
 }

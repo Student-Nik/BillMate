@@ -22,6 +22,7 @@ import com.billmate.entity.Products;
 import com.billmate.enums.ProductStatus;
 import com.billmate.repository.CategoriesRepository;
 import com.billmate.repository.ProductsRepository;
+import com.billmate.utility.QRCodeGeneratorUtility;
 import com.billmate.utility.QRGeneratorUtility;
 
 @Service
@@ -30,15 +31,17 @@ public class ProductsService {
 	private final ProductsRepository productsRepository;
 	private final CategoriesRepository categoriesRepository;
 	private final QRGeneratorUtility qrGeneratorUtility;
+	private final QRCodeGeneratorUtility qrCodeGeneratorUtility;
 	
 	private ProductsService(ProductsRepository productsRepository, CategoriesRepository categoriesRepository,
-			QRGeneratorUtility qrGeneratorUtility) {
+			QRGeneratorUtility qrGeneratorUtility, QRCodeGeneratorUtility qrCodeGeneratorUtility) {
 		super();
 		this.productsRepository = productsRepository;
 		this.categoriesRepository = categoriesRepository;
 		this.qrGeneratorUtility = qrGeneratorUtility;
+		this.qrCodeGeneratorUtility = qrCodeGeneratorUtility;
 	}
-	
+
 	// Create Product
 	public ProductsResponseDTO createProduct(ProductsRequestDTO productsRequestDto)	{
 		
@@ -182,5 +185,22 @@ public class ProductsService {
 	            product.getStock(),
 	            product.getUnit()
 	    );
+	}
+	
+	// Get Product: Helper Method
+	public Products getProduct(Integer id) {
+	    return productsRepository.findById(id)
+	            .orElseThrow(() -> new RuntimeException("Product not found"));
+	}
+	
+	// Download QR code as PNG image
+	public byte[] downloadQr(Integer productId) {
+
+	    Products product = productsRepository.findById(productId)
+	            .orElseThrow(() -> new RuntimeException("Product not found"));
+
+	    return qrCodeGeneratorUtility.generateQRCode(
+	            product.getQrCodeValue());
+
 	}
 }
