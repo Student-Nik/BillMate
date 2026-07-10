@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.billmate.dto.BulkQrRequestDTO;
 import com.billmate.dto.ProductQrResponseDTO;
 import com.billmate.dto.ProductUpdateRequestDTO;
 import com.billmate.dto.ProductUpdateResponseDTO;
@@ -113,4 +114,12 @@ public class ProductsController {
 	            .contentType(MediaType.IMAGE_PNG)
 	            .body(image);
 	}
+	
+	@PostMapping("/api/v1/products/qr/bulk-download")
+	public ResponseEntity<byte[]> bulkDownloadQR(
+	        @RequestBody BulkQrRequestDTO request){
+	    return productsService.bulkDownloadQR(request);
+
+	}
+	
 }

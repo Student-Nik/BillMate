@@ -1,5 +1,6 @@
 package com.billmate.service;
 
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -8,8 +9,14 @@ import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.billmate.dto.BulkQrRequestDTO;
 import com.billmate.dto.ProductQrResponseDTO;
 import com.billmate.dto.ProductUpdateRequestDTO;
 import com.billmate.dto.ProductUpdateResponseDTO;
@@ -24,6 +31,19 @@ import com.billmate.repository.CategoriesRepository;
 import com.billmate.repository.ProductsRepository;
 import com.billmate.utility.QRCodeGeneratorUtility;
 import com.billmate.utility.QRGeneratorUtility;
+import com.itextpdf.io.font.constants.StandardFonts;
+import com.itextpdf.io.image.ImageData;
+import com.itextpdf.io.image.ImageDataFactory;
+import com.itextpdf.kernel.font.PdfFontFactory;
+import com.itextpdf.kernel.pdf.PdfDocument;
+import com.itextpdf.kernel.pdf.PdfWriter;
+import com.itextpdf.layout.Document;
+import com.itextpdf.layout.element.Cell;
+import com.itextpdf.layout.element.Image;
+import com.itextpdf.layout.element.Paragraph;
+import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.properties.TextAlignment;
+import com.itextpdf.layout.properties.UnitValue;
 
 @Service
 public class ProductsService {
@@ -203,4 +223,101 @@ public class ProductsService {
 	            product.getQrCodeValue());
 
 	}
+	
+	// Generate bulk QR print PDF for selected products
+	public ResponseEntity<byte[]> bulkDownloadQR(BulkQrRequestDTO request) {
+
+	    List<Products> products =
+	            productsRepository.findAllById(request.getProductIds());
+
+	    if(products.isEmpty()) {
+	        throw new RuntimeException("No products found.");
+	    }
+
+	    try {
+
+	        ByteArrayOutputStream outputStream =
+	                new ByteArrayOutputStream();
+
+	        PdfWriter writer =
+	                new PdfWriter(outputStream);
+
+	        PdfDocument pdfDocument =
+	                new PdfDocument(writer);
+
+	        Document document =
+	                new Document(pdfDocument);
+
+	        document.add(new Paragraph("Product QR Codes")
+	        		.setFont(PdfFontFactory.createFont(StandardFonts.HELVETICA_BOLD))
+	                .setFontSize(18)
+	                .setTextAlignment(TextAlignment.CENTER));
+
+	        Table table =
+	                new Table(UnitValue.createPercentArray(2));
+
+	        table.setWidth(UnitValue.createPercentValue(100));
+
+	        for(Products product : products) {
+
+	            byte[] qr =
+	                    qrCodeGeneratorUtility.generateQRCode(
+	                            product.getQrCodeValue());
+
+	            ImageData imageData =
+	                    ImageDataFactory.create(qr);
+
+	            Image image =
+	                    new Image(imageData);
+
+	            image.setWidth(120);
+	            image.setHeight(120);
+
+	            Cell cell = new Cell();
+
+	            cell.add(image);
+
+	            cell.add(new Paragraph(product.getName()).setFontSize(18));
+
+	            cell.add(new Paragraph("SKU : "
+	                    + product.getSku()));
+
+	            cell.add(new Paragraph("QR : "
+	                    + product.getQrCodeValue())
+	                    .setFontSize(8));
+
+	            table.addCell(cell);
+
+	        }
+
+	        document.add(table);
+
+	        document.close();
+
+	        HttpHeaders headers =
+	                new HttpHeaders();
+
+	        headers.setContentType(MediaType.APPLICATION_PDF);
+
+	        headers.setContentDisposition(
+	                ContentDisposition
+	                        .attachment()
+	                        .filename("Product-QRs.pdf")
+	                        .build());
+
+	        return new ResponseEntity<>(
+	                outputStream.toByteArray(),
+	                headers,
+	                HttpStatus.OK);
+
+	    }
+	    catch(Exception e) {
+
+	        throw new RuntimeException(
+	                "Unable to generate PDF.", e);
+
+	    }
+
+	}
+	
 }
